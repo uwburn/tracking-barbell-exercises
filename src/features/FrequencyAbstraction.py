@@ -64,6 +64,8 @@ class FourierTransformation:
                 ) / np.sum(real_ampl)
                 PSD = np.divide(np.square(real_ampl), float(len(real_ampl)))
                 PSD_pdf = np.divide(PSD, np.sum(PSD))
-                data_table.loc[i, col + "_pse"] = -np.sum(np.log(PSD_pdf) * PSD_pdf)
+                PSD_pdf = np.clip(PSD_pdf, 1e-12, None)
+                pse = float(np.sum(np.log(PSD_pdf) * PSD_pdf))
+                data_table.loc[i, col + "_pse"] = -1.0 * pse
 
         return data_table

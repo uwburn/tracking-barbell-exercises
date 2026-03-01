@@ -22,6 +22,7 @@ from sklearn.metrics import accuracy_score
 import pandas as pd
 import numpy as np
 import copy
+from typing import Literal
 
 
 class ClassificationAlgorithms:
@@ -42,7 +43,10 @@ class ClassificationAlgorithms:
 
             # Determine the features left to select.
             features_left = list(set(X_train.columns) - set(selected_features))
+            if not features_left:
+                break
             best_perf = 0
+            best_feature = None
 
             # For all features we can still select...
             for f in features_left:
@@ -68,6 +72,8 @@ class ClassificationAlgorithms:
                 if perf > best_perf:
                     best_perf = perf
                     best_feature = f
+            if best_feature is None:
+                break
             # We select the feature with the best performance.
             selected_features.append(best_feature)
             ordered_features.append(best_feature)
@@ -85,9 +91,9 @@ class ClassificationAlgorithms:
         test_X,
         hidden_layer_sizes=(100,),
         max_iter=2000,
-        activation="logistic",
+        activation: Literal["relu", "identity", "logistic", "tanh"] = "logistic",
         alpha=0.0001,
-        learning_rate="adaptive",
+        learning_rate: Literal["constant", "invscaling", "adaptive"] = "adaptive",
         gridsearch=True,
         print_model_details=False,
     ):
@@ -134,10 +140,10 @@ class ClassificationAlgorithms:
             train_y.values.ravel(),
         )
 
-        if gridsearch and print_model_details:
+        if isinstance(nn, GridSearchCV) and print_model_details:
             print(nn.best_params_)
 
-        if gridsearch:
+        if isinstance(nn, GridSearchCV):
             nn = nn.best_estimator_
 
         # Apply the model
@@ -159,7 +165,7 @@ class ClassificationAlgorithms:
         train_X,
         train_y,
         test_X,
-        kernel="rbf",
+        kernel: Literal["linear", "poly", "rbf", "sigmoid", "precomputed"] = "rbf",
         C=1,
         gamma=1e-3,
         gridsearch=True,
@@ -181,10 +187,10 @@ class ClassificationAlgorithms:
         # Fit the model
         svm.fit(train_X, train_y.values.ravel())
 
-        if gridsearch and print_model_details:
+        if isinstance(svm, GridSearchCV) and print_model_details:
             print(svm.best_params_)
 
-        if gridsearch:
+        if isinstance(svm, GridSearchCV):
             svm = svm.best_estimator_
 
         # Apply the model
@@ -224,10 +230,10 @@ class ClassificationAlgorithms:
         # Fit the model
         svm.fit(train_X, train_y.values.ravel())
 
-        if gridsearch and print_model_details:
+        if isinstance(svm, GridSearchCV) and print_model_details:
             print(svm.best_params_)
 
-        if gridsearch:
+        if isinstance(svm, GridSearchCV):
             svm = svm.best_estimator_
 
         # Apply the model
@@ -272,10 +278,10 @@ class ClassificationAlgorithms:
         # Fit the model
         knn.fit(train_X, train_y.values.ravel())
 
-        if gridsearch and print_model_details:
+        if isinstance(knn, GridSearchCV) and print_model_details:
             print(knn.best_params_)
 
-        if gridsearch:
+        if isinstance(knn, GridSearchCV):
             knn = knn.best_estimator_
 
         # Apply the model
@@ -299,7 +305,7 @@ class ClassificationAlgorithms:
         train_y,
         test_X,
         min_samples_leaf=50,
-        criterion="gini",
+        criterion: Literal["gini", "entropy", "log_loss"] = "gini",
         print_model_details=False,
         export_tree_path="Example_graphs/Chapter7/",
         export_tree_name="tree.dot",
@@ -325,10 +331,10 @@ class ClassificationAlgorithms:
 
         dtree.fit(train_X, train_y.values.ravel())
 
-        if gridsearch and print_model_details:
+        if isinstance(dtree, GridSearchCV) and print_model_details:
             print(dtree.best_params_)
 
-        if gridsearch:
+        if isinstance(dtree, GridSearchCV):
             dtree = dtree.best_estimator_
 
         # Apply the model
@@ -359,11 +365,12 @@ class ClassificationAlgorithms:
                     " & ",
                 )
                 print(dtree.feature_importances_[ordered_indices[i]])
+            class_names = [str(class_name) for class_name in np.ravel(dtree.classes_)]
             tree.export_graphviz(
                 dtree,
                 out_file=export_tree_path + export_tree_name,
                 feature_names=train_X.columns,
-                class_names=dtree.classes_,
+                class_names=class_names,
             )
 
         return pred_training_y, pred_test_y, frame_prob_training_y, frame_prob_test_y
@@ -401,7 +408,7 @@ class ClassificationAlgorithms:
         test_X,
         n_estimators=10,
         min_samples_leaf=5,
-        criterion="gini",
+        criterion: Literal["gini", "entropy", "log_loss"] = "gini",
         print_model_details=False,
         gridsearch=True,
     ):
@@ -428,10 +435,10 @@ class ClassificationAlgorithms:
 
         rf.fit(train_X, train_y.values.ravel())
 
-        if gridsearch and print_model_details:
+        if isinstance(rf, GridSearchCV) and print_model_details:
             print(rf.best_params_)
 
-        if gridsearch:
+        if isinstance(rf, GridSearchCV):
             rf = rf.best_estimator_
 
         pred_prob_training_y = rf.predict_proba(train_X)

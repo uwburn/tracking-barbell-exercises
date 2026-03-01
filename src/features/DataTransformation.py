@@ -12,6 +12,8 @@
 from sklearn.decomposition import PCA
 from scipy.signal import butter, lfilter, filtfilt
 import copy
+from typing import Any, Tuple, cast
+
 
 
 # This class removes the high frequency data (that might be considered noise) from the data.
@@ -31,7 +33,10 @@ class LowPassFilter:
         nyq = 0.5 * sampling_frequency
         cut = cutoff_frequency / nyq
 
-        b, a = butter(order, cut, btype="low", output="ba", analog=False)
+        ba = cast(
+            Tuple[Any, Any], butter(order, cut, btype="low", output="ba", analog=False)
+        )
+        b, a = ba
         if phase_shift:
             data_table[col + "_lowpass"] = filtfilt(b, a, data_table[col])
         else:
