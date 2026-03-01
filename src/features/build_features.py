@@ -1,9 +1,9 @@
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-from DataTransformation import LowPassFilter, PrincipalComponentAnalysis
-from TemporalAbstraction import NumericalAbstraction
-from FrequencyAbstraction import FourierTransformation
+from src.features.DataTransformation import LowPassFilter, PrincipalComponentAnalysis
+from src.features.TemporalAbstraction import NumericalAbstraction
+from src.features.FrequencyAbstraction import FourierTransformation
 from pathlib import Path
 from sklearn.cluster import KMeans
 
