@@ -3,34 +3,30 @@
 This project is based on the data science course by Dave Ebbelaar:
 - YouTube playlist: https://www.youtube.com/playlist?list=PL-Y17yukoyy0sT2hoSQxn1TdV0J7-MX4K
 
-This repository uses a Conda environment defined in `environment.yml`.
+The project has been adapted to a poetry managed environment from the original
+one based on Anaconda.
 
-## Conda Setup
+## Poetry Setup
 
-1. Create the environment:
+1. Configure Poetry to create the virtual environment inside the project:
    ```bash
-   conda env create -f environment.yml
+   poetry config virtualenvs.in-project true
    ```
-2. Activate it:
+2. Install dependencies:
    ```bash
-   conda activate tracking-barbell-exercises
+   poetry install
    ```
-3. Verify Python:
+3. Verify the environment:
    ```bash
-   python --version
+   poetry run python --version
    ```
-
-If the environment already exists, update it with:
-```bash
-conda env update --file environment.yml --prune
-```
 
 ## Jupyter in VS Code
 
-Register the Conda environment as a notebook kernel:
+Register the Poetry virtualenv kernel:
 
 ```bash
-python -m ipykernel install --user --name tracking-barbell-exercises --display-name "Python (tracking-barbell-exercises)"
+poetry run python -m ipykernel install --user --name tracking-barbell-exercises --display-name "Python (tracking-barbell-exercises)"
 ```
 
 In VS Code:
@@ -41,14 +37,10 @@ In VS Code:
 
 - Run scripts:
   ```bash
-  python -m src.features
+  poetry run python -m src.features
   ```
-- Run the full pipeline:
+- Open virtualenv shell:
   ```bash
-  python -m src
+  poetry shell
   ```
 
-Note: to run the full pipeline without opening Matplotlib windows, set the backend via env var:
-```bash
-MPLBACKEND=Agg python -m src
-```
