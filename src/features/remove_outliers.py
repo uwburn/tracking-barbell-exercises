@@ -65,7 +65,8 @@ def plot_boxplots_by_label(
     fig.tight_layout()
     if INTERACTIVE:
         plt.show()
-    plt.savefig(part4_figures / f"{name} boxplot.png")
+    if save:
+        plt.savefig(part4_figures / f"{name} boxplot.png")
     plt.close()
 
 
@@ -92,13 +93,14 @@ def plot_histograms_by_label(
     fig.tight_layout()
     if INTERACTIVE:
         plt.show()
-    plt.savefig(part4_figures / f"{name} distribution.png")
+    if save:
+        plt.savefig(part4_figures / f"{name} distribution.png")
     plt.close()
 
 
 plot_boxplots_by_label(df, ["acc_x"])
-plot_boxplots_by_label(df, outlier_columns[:3], "Acc", True)
-plot_boxplots_by_label(df, outlier_columns[3:], "Gyr", True)
+plot_boxplots_by_label(df, outlier_columns[:3], name="Acc", save=True)
+plot_boxplots_by_label(df, outlier_columns[3:], name="Gyr", save=True)
 
 # --------------------------------------------------------------
 # Interquartile range (distribution based)
@@ -206,8 +208,8 @@ for col in outlier_columns:
 
 # Check for normal distribution
 
-plot_histograms_by_label(df, outlier_columns[:3], "Acc", True)
-plot_histograms_by_label(df, outlier_columns[3:], "Gyr", True)
+plot_histograms_by_label(df, outlier_columns[:3], name="Acc", save=True)
+plot_histograms_by_label(df, outlier_columns[3:], name="Gyr", save=True)
 
 # Insert Chauvenet's function
 
