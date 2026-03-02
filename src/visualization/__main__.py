@@ -1,1 +1,1 @@
-from .visualize import *  # noqa
+from src.visualization.visualize import *  # noqa

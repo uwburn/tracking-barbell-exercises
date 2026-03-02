@@ -1,1 +1,1 @@
-from .make_dataset import *  # noqa
+from src.data.make_dataset import *  # noqa

@@ -89,26 +89,21 @@ data_merged.columns = [
 # Accelerometer:    12.500HZ
 # Gyroscope:        25.000Hz
 
-sampling = {
-    "acc_x": "mean",
-    "acc_y": "mean",
-    "acc_z": "mean",
-    "gyr_x": "mean",
-    "gyr_y": "mean",
-    "gyr_z": "mean",
-    "participant": "last",
-    "label": "last",
-    "category": "last",
-    "set": "last",
-}
+sensor_cols = ["acc_x", "acc_y", "acc_z", "gyr_x", "gyr_y", "gyr_z"]
+meta_cols = ["participant", "label", "category", "set"]
 
-data_merged.resample(rule="200ms").apply(sampling).dropna()
+
+def resample_frame(df: pd.DataFrame, rule: str = "200ms") -> pd.DataFrame:
+    sensor_resampled = df[sensor_cols].resample(rule=rule).mean()
+    meta_resampled = df[meta_cols].resample(rule=rule).last()
+    return pd.concat([sensor_resampled, meta_resampled], axis=1).dropna()
+
 
 # Extract days
 days = [df for d, df in data_merged.groupby(pd.Grouper(freq="D"))]
 
 data_resampled = pd.concat(
-    [df.resample(rule="200ms").apply(sampling).dropna() for df in days]
+    [resample_frame(df) for df in days]
 )
 
 # --------------------------------------------------------------

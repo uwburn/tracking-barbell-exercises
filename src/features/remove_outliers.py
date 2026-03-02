@@ -3,6 +3,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 import math
 import scipy
+from matplotlib.axes import Axes
+from typing import List, cast
 from sklearn.neighbors import LocalOutlierFactor
 from pathlib import Path
 import sys
@@ -37,22 +39,66 @@ plt.style.use("fivethirtyeight")
 plt.rcParams["figure.figsize"] = (20, 5)
 plt.rcParams["figure.dpi"] = 100
 
-df[["acc_x", "label"]].boxplot(by="label", figsize=(20, 10))
-if INTERACTIVE:
-    plt.show()
-plt.close()
 
-df[outlier_columns[:3] + ["label"]].boxplot(by="label", figsize=(20, 10), layout=[1, 3])
-if INTERACTIVE:
-    plt.show()
-plt.savefig(part4_figures / "Acc boxplot.png")
-plt.close()
+def plot_boxplots_by_label(
+    dataset: pd.DataFrame, columns: List[str], figsize=(20, 10), name=None, save=False
+) -> None:
+    labels = sorted(dataset["label"].dropna().unique())
+    fig, axes = plt.subplots(1, len(columns), figsize=figsize)
+    axes_list: List[Axes]
+    if isinstance(axes, np.ndarray):
+        axes_list = [cast(Axes, ax) for ax in axes.ravel().tolist()]
+    else:
+        axes_list = [cast(Axes, axes)]
 
-df[outlier_columns[3:] + ["label"]].boxplot(by="label", figsize=(20, 10), layout=[1, 3])
-if INTERACTIVE:
-    plt.show()
-plt.savefig(part4_figures / "Gyr boxplot.png")
-plt.close()
+    for ax, col in zip(axes_list, columns):
+        values = []
+        for label in labels:
+            subset = dataset.loc[dataset["label"] == label, [col]]
+            series = cast(pd.Series, subset[col]).dropna()
+            values.append(series.to_numpy())
+        ax.boxplot(values, labels=labels)
+        ax.set_title(col)
+        ax.set_xlabel("label")
+        ax.set_ylabel("value")
+
+    fig.tight_layout()
+    if INTERACTIVE:
+        plt.show()
+    plt.savefig(part4_figures / f"{name} boxplot.png")
+    plt.close()
+
+
+def plot_histograms_by_label(
+    dataset: pd.DataFrame, columns: List[str], figsize=(20, 20), name=None, save=False
+) -> None:
+    labels = sorted(dataset["label"].dropna().unique())
+    fig, axes = plt.subplots(len(columns), 1, figsize=figsize)
+    axes_list: List[Axes]
+    if isinstance(axes, np.ndarray):
+        axes_list = [cast(Axes, ax) for ax in axes.ravel().tolist()]
+    else:
+        axes_list = [cast(Axes, axes)]
+
+    for ax, col in zip(axes_list, columns):
+        for label in labels:
+            subset = dataset.loc[dataset["label"] == label, [col]]
+            series = cast(pd.Series, subset[col]).dropna()
+            values = series.to_numpy()
+            ax.hist(values, bins=30, alpha=0.4, label=label)
+        ax.set_title(col)
+        ax.legend()
+
+    fig.tight_layout()
+    if INTERACTIVE:
+        plt.show()
+    plt.savefig(part4_figures / f"{name} distribution.png")
+    plt.close()
+
+
+plot_boxplots_by_label(df, ["acc_x"])
+plot_boxplots_by_label(df, outlier_columns[:3], "Acc", True)
+plot_boxplots_by_label(df, outlier_columns[3:], "Gyr", True)
 
 # --------------------------------------------------------------
 # Interquartile range (distribution based)
@@ -160,22 +206,8 @@ for col in outlier_columns:
 
 # Check for normal distribution
 
-df[outlier_columns[:3] + ["label"]].plot.hist(
-    by="label", figsize=(20, 20), layout=[3, 3]
-)
-if INTERACTIVE:
-    plt.show()
-plt.savefig(part4_figures / "Acc distribution.png")
-plt.close()
-
-df[outlier_columns[3:] + ["label"]].plot.hist(
-    by="label", figsize=(20, 20), layout=[3, 3]
-)
-if INTERACTIVE:
-    plt.show()
-plt.savefig(part4_figures / "Gyr distribution.png")
-plt.close()
-
+plot_histograms_by_label(df, outlier_columns[:3], "Acc", True)
+plot_histograms_by_label(df, outlier_columns[3:], "Gyr", True)
 
 # Insert Chauvenet's function
 
@@ -292,7 +324,9 @@ for label, group in df.groupby("label"):
             True,
         )
 
-    dataset, outliers, X_scores = mark_outliers_lof(group, outlier_columns)
+    dataset, outliers, X_scores = mark_outliers_lof(
+        df[df["label"] == label], outlier_columns
+    )
     for col in outlier_columns:
         ct = col.title().replace("_", " ")
         plot_binary_outliers(
