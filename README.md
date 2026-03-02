@@ -39,8 +39,16 @@ In VS Code:
   ```bash
   poetry run python -m src.features
   ```
+- Run the full pipeline:
+  ```bash
+  poetry run python -m src
+  ```
 - Open virtualenv shell:
   ```bash
   poetry shell
   ```
 
+Note: to run the full pipeline without opening Matplotlib windows, set the backend via env var:
+```bash
+MPLBACKEND=Agg poetry run python -m src
+```
