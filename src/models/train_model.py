@@ -30,10 +30,14 @@ df_train = df.drop(["participant", "category", "set", "duration"], axis=1)
 X = df_train.drop(["label"], axis=1)
 y = df_train["label"]
 
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y
+)
 
-fig, ax = plt.subplots(figsize=(10,5))
-df_train["label"].value_counts().plot(kind="bar", ax=ax, color="lightblue", label="Total")
+fig, ax = plt.subplots(figsize=(10, 5))
+df_train["label"].value_counts().plot(
+    kind="bar", ax=ax, color="lightblue", label="Total"
+)
 y_train.value_counts().plot(kind="bar", ax=ax, color="dodgerblue", label="Train")
 y_test.value_counts().plot(kind="bar", ax=ax, color="royalblue", label="Test")
 plt.legend()
@@ -46,8 +50,8 @@ plt.show()
 basic_features = ["acc_x", "acc_y", "acc_z", "gyr_x", "gyr_y", "gyr_z"]
 square_features = ["acc_r", "gyr_r"]
 pca_features = ["pca_1", "pca_2", "pca_3"]
-time_features = [ c for c in df_train.columns if "_temp_" in c ]
-freq_features = [ c for c in df_train.columns if "_freq" in c or "_pse" in c ]
+time_features = [c for c in df_train.columns if "_temp_" in c]
+freq_features = [c for c in df_train.columns if "_freq" in c or "_pse" in c]
 cluster_features = ["cluster"]
 
 print(f"Basic features {len(basic_features)}")
@@ -69,20 +73,22 @@ feature_set_4 = list(set(feature_set_3 + freq_features + cluster_features))
 max_features = 10
 
 learner = ClassificationAlgorithms()
-selected_features, ordered_features, ordered_scores = learner.forward_selection(max_features, X_train, y_train)
+selected_features, ordered_features, ordered_scores = learner.forward_selection(
+    max_features, X_train, y_train
+)
 
 # Run results
 selected_features = [
-  'pca_1',
-  'pca_2',
-  'gyr_r_freq_0.0_Hz_ws_14',
-  'acc_r_temp_std_ws_5',
-  'acc_x_freq_0.714_Hz_ws_14',
-  'acc_y_temp_mean_ws_5',
-  'gyr_z_freq_0.714_Hz_ws_14',
-  'gyr_x_temp_std_ws_5',
-  'acc_r_freq_1.429_Hz_ws_14',
-  'acc_x_freq_1.429_Hz_ws_14'
+    "pca_1",
+    "pca_2",
+    "gyr_r_freq_0.0_Hz_ws_14",
+    "acc_r_temp_std_ws_5",
+    "acc_x_freq_0.714_Hz_ws_14",
+    "acc_y_temp_mean_ws_5",
+    "gyr_z_freq_0.714_Hz_ws_14",
+    "gyr_x_temp_std_ws_5",
+    "acc_r_freq_1.429_Hz_ws_14",
+    "acc_x_freq_1.429_Hz_ws_14",
 ]
 
 plt.figure(figsize=(10, 5))
@@ -98,18 +104,18 @@ plt.show()
 # --------------------------------------------------------------
 
 possible_feature_sets = [
-  feature_set_1,
-  feature_set_2,
-  feature_set_3,
-  feature_set_4,
-  selected_features
+    feature_set_1,
+    feature_set_2,
+    feature_set_3,
+    feature_set_4,
+    selected_features,
 ]
 feature_names = [
-  "Feature Set 1",
-  "Feature Set 2",
-  "Feature Set 3",
-  "Feature Set 4",
-  "Selected Features"
+    "Feature Set 1",
+    "Feature Set 2",
+    "Feature Set 3",
+    "Feature Set 4",
+    "Selected Features",
 ]
 
 iterations = 1
@@ -237,7 +243,7 @@ cm = confusion_matrix(y_test, class_test_y, labels=classes)
 
 # create confusion matrix for cm
 plt.figure(figsize=(10, 10))
-plt.imshow(cm, interpolation="nearest", cmap=plt.cm.Blues) # type: ignore
+plt.imshow(cm, interpolation="nearest", cmap=plt.cm.Blues)  # type: ignore
 plt.title("Confusion matrix")
 plt.colorbar()
 tick_marks = np.arange(len(classes))
@@ -265,17 +271,23 @@ plt.show()
 
 excluded_participant = "A"
 participant_df = df.drop(["set", "category"], axis=1)
-X_train = participant_df[participant_df["participant"] != excluded_participant].drop(["label"], axis=1)
+X_train = participant_df[participant_df["participant"] != excluded_participant].drop(
+    ["label"], axis=1
+)
 y_train = participant_df[participant_df["participant"] != excluded_participant]["label"]
 
-X_test = participant_df[participant_df["participant"] == excluded_participant].drop(["label"], axis=1)
+X_test = participant_df[participant_df["participant"] == excluded_participant].drop(
+    ["label"], axis=1
+)
 y_test = participant_df[participant_df["participant"] == excluded_participant]["label"]
 
 X_train = X_train.drop(["participant"], axis=1)
 X_test = X_test.drop(["participant"], axis=1)
 
-fig, ax = plt.subplots(figsize=(10,5))
-df_train["label"].value_counts().plot(kind="bar", ax=ax, color="lightblue", label="Total")
+fig, ax = plt.subplots(figsize=(10, 5))
+df_train["label"].value_counts().plot(
+    kind="bar", ax=ax, color="lightblue", label="Total"
+)
 y_train.value_counts().plot(kind="bar", ax=ax, color="dodgerblue", label="Train")
 y_test.value_counts().plot(kind="bar", ax=ax, color="royalblue", label="Test")
 plt.legend()
@@ -301,7 +313,7 @@ cm = confusion_matrix(y_test, class_test_y, labels=classes)
 
 # create confusion matrix for cm
 plt.figure(figsize=(10, 10))
-plt.imshow(cm, interpolation="nearest", cmap=plt.cm.Blues) # type: ignore
+plt.imshow(cm, interpolation="nearest", cmap=plt.cm.Blues)  # type: ignore
 plt.title("Confusion matrix")
 plt.colorbar()
 tick_marks = np.arange(len(classes))
@@ -340,7 +352,7 @@ cm = confusion_matrix(y_test, class_test_y, labels=classes)
 
 # create confusion matrix for cm
 plt.figure(figsize=(10, 10))
-plt.imshow(cm, interpolation="nearest", cmap=plt.cm.Blues) # type: ignore
+plt.imshow(cm, interpolation="nearest", cmap=plt.cm.Blues)  # type: ignore
 plt.title("Confusion matrix")
 plt.colorbar()
 tick_marks = np.arange(len(classes))

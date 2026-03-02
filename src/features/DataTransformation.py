@@ -13,6 +13,7 @@ from sklearn.decomposition import PCA
 from scipy.signal import butter, lfilter, filtfilt
 import copy
 
+
 # This class removes the high frequency data (that might be considered noise) from the data.
 # We can only apply this when we do not have missing values (i.e. NaN).
 class LowPassFilter:

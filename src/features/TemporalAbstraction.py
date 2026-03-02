@@ -11,6 +11,7 @@
 
 import numpy as np
 
+
 # Class to abstract a history of numerical values we can use as an attribute.
 class NumericalAbstraction:
 

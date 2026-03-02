@@ -31,7 +31,7 @@ plt.rcParams["figure.dpi"] = 100
 # --------------------------------------------------------------
 
 for col in predictor_columns:
-  df[col] = df[col].interpolate()
+    df[col] = df[col].interpolate()
 
 df.info()
 
@@ -39,9 +39,8 @@ df.info()
 # Calculating set duration
 # --------------------------------------------------------------
 
-df["duration"] = (
-    df.groupby("set")["set"]
-    .transform(lambda g: float((g.index.max() - g.index.min()).total_seconds()))
+df["duration"] = df.groupby("set")["set"].transform(
+    lambda g: float((g.index.max() - g.index.min()).total_seconds())
 )
 
 mean_set_duration = df.groupby("set")["duration"].first().mean()
@@ -57,33 +56,35 @@ fs = 1000 / 200
 cutoff = 1.3
 
 for col in predictor_columns:
-  df_lowpass = LowPass.low_pass_filter(df_lowpass, col, fs, cutoff)
+    df_lowpass = LowPass.low_pass_filter(df_lowpass, col, fs, cutoff)
 
 if not SKIP_PLOT_LOOPS:
-  for set_id, group in df_lowpass.groupby("set"):
-    for col in predictor_columns:
-      fig, ax = plt.subplots(nrows=2, sharex=True, figsize=(20, 10))
-      ax[0].plot(group[col].reset_index(drop=True), label=col)
-      ax[0].legend(
-        loc="upper center",
-        bbox_to_anchor=(0.5, 1.15),
-        ncol=3,
-        fancybox=True,
-        shadow=True
-      )
-      ax[1].plot(group[f"{col}_lowpass"].reset_index(drop=True), label=f"{col}_lowpass")
-      ax[1].legend(
-        loc="upper center",
-        bbox_to_anchor=(0.5, 1.15),
-        ncol=3,
-        fancybox=True,
-        shadow=True
-      )
-      plt.show()
+    for set_id, group in df_lowpass.groupby("set"):
+        for col in predictor_columns:
+            fig, ax = plt.subplots(nrows=2, sharex=True, figsize=(20, 10))
+            ax[0].plot(group[col].reset_index(drop=True), label=col)
+            ax[0].legend(
+                loc="upper center",
+                bbox_to_anchor=(0.5, 1.15),
+                ncol=3,
+                fancybox=True,
+                shadow=True,
+            )
+            ax[1].plot(
+                group[f"{col}_lowpass"].reset_index(drop=True), label=f"{col}_lowpass"
+            )
+            ax[1].legend(
+                loc="upper center",
+                bbox_to_anchor=(0.5, 1.15),
+                ncol=3,
+                fancybox=True,
+                shadow=True,
+            )
+            plt.show()
 
 for col in predictor_columns:
-  df_lowpass[col] = df_lowpass[f"{col}_lowpass"]
-  df_lowpass = df_lowpass.drop(columns = [f"{col}_lowpass"])
+    df_lowpass[col] = df_lowpass[f"{col}_lowpass"]
+    df_lowpass = df_lowpass.drop(columns=[f"{col}_lowpass"])
 
 
 # --------------------------------------------------------------
@@ -107,11 +108,11 @@ df_pca = PCA.apply_pca(df_pca, predictor_columns, pca_components)
 pca_columns = list(map(lambda i: f"pca_{i}", range(1, pca_components + 1)))
 
 if not SKIP_PLOT_LOOPS:
-  for set_id, group in df_pca.groupby("set"):
-    group[pca_columns].plot()
-    plt.tight_layout()
-    plt.show()
-    plt.close()
+    for set_id, group in df_pca.groupby("set"):
+        group[pca_columns].plot()
+        plt.tight_layout()
+        plt.show()
+        plt.close()
 
 # --------------------------------------------------------------
 # Sum of squares attributes
@@ -124,11 +125,11 @@ df_square["acc_r"] = np.sqrt(acc_r)
 df_square["gyr_r"] = np.sqrt(gyr_r)
 
 if not SKIP_PLOT_LOOPS:
-  for set_id, group in df_square.groupby("set"):
-    group[["acc_r", "gyr_r"]].plot(subplots=True)
-    plt.tight_layout()
-    plt.show()
-    plt.close()
+    for set_id, group in df_square.groupby("set"):
+        group[["acc_r", "gyr_r"]].plot(subplots=True)
+        plt.tight_layout()
+        plt.show()
+        plt.close()
 
 # --------------------------------------------------------------
 # Temporal abstraction
@@ -142,20 +143,20 @@ df_temporal = df_square.copy()
 NumAbs = NumericalAbstraction()
 
 for set_id, group in df_temporal.groupby("set"):
-  for col in predictor_columns:
-    for aggr in aggrs:
-      aggr_col = f"{col}_temp_{aggr}_ws_{ws}"
-      dataset = NumAbs.abstract_numerical(group.copy(), [col], ws, aggr)
-      df_temporal.loc[dataset.index, aggr_col] = dataset[aggr_col]
+    for col in predictor_columns:
+        for aggr in aggrs:
+            aggr_col = f"{col}_temp_{aggr}_ws_{ws}"
+            dataset = NumAbs.abstract_numerical(group.copy(), [col], ws, aggr)
+            df_temporal.loc[dataset.index, aggr_col] = dataset[aggr_col]
 
 if not SKIP_PLOT_LOOPS:
-  for set_id, group in df_temporal.groupby("set"):
-    for col in predictor_columns:
-      plot_cols = [col] + list(map(lambda a: f"{col}_temp_{a}_ws_{ws}", aggrs))
-      group[plot_cols].plot(subplots=True)
-      plt.tight_layout()
-      plt.show()
-      plt.close()
+    for set_id, group in df_temporal.groupby("set"):
+        for col in predictor_columns:
+            plot_cols = [col] + list(map(lambda a: f"{col}_temp_{a}_ws_{ws}", aggrs))
+            group[plot_cols].plot(subplots=True)
+            plt.tight_layout()
+            plt.show()
+            plt.close()
 
 # --------------------------------------------------------------
 # Frequency features
@@ -169,20 +170,20 @@ ws = 2800 // 200
 df_freq_cols_set = set(df_freq.columns.to_list())
 
 for set_id, group in df_freq.groupby("set"):
-  group = group.reset_index()
-  print(f"Applying FT to set {set_id}")
-  dataset = FreqAbs.abstract_frequency(group.copy(), predictor_columns, ws, fs)
-  ft_cols = set(dataset.columns.to_list()) - df_freq_cols_set - set([df.index.name])
-  ft_cols = list(ft_cols)
-  dataset = dataset.set_index(df.index.name)
-  df_freq.loc[dataset.index, ft_cols] = dataset[ft_cols]
+    group = group.reset_index()
+    print(f"Applying FT to set {set_id}")
+    dataset = FreqAbs.abstract_frequency(group.copy(), predictor_columns, ws, fs)
+    ft_cols = set(dataset.columns.to_list()) - df_freq_cols_set - set([df.index.name])
+    ft_cols = list(ft_cols)
+    dataset = dataset.set_index(df.index.name)
+    df_freq.loc[dataset.index, ft_cols] = dataset[ft_cols]
 
 # --------------------------------------------------------------
 # Dealing with overlapping windows
 # --------------------------------------------------------------
 
 df_freq = df_freq.dropna()
-df_freq = df_freq.iloc[::2] # Keep every 2nd row
+df_freq = df_freq.iloc[::2]  # Keep every 2nd row
 
 # --------------------------------------------------------------
 # Clustering
@@ -195,11 +196,11 @@ k_values = range(2, 10)
 intertias = []
 
 for k in k_values:
-  print(f"Testing KMeans with k={k}")
-  subset = df_cluster[cluster_cols]
-  kmeans = KMeans(k, n_init=20, random_state=0)
-  cluster_labels = kmeans.fit_predict(subset)
-  intertias.append(kmeans.inertia_)
+    print(f"Testing KMeans with k={k}")
+    subset = df_cluster[cluster_cols]
+    kmeans = KMeans(k, n_init=20, random_state=0)
+    cluster_labels = kmeans.fit_predict(subset)
+    intertias.append(kmeans.inertia_)
 
 plt.plot(intertias)
 plt.figure(figsize=(20, 20))
@@ -208,25 +209,25 @@ plt.xlabel("k")
 plt.ylabel("Inertia")
 plt.show()
 
-k=5
+k = 5
 subset = df_cluster[cluster_cols]
 kmeans = KMeans(k, n_init=20, random_state=0)
 df_cluster["cluster"] = kmeans.fit_predict(subset)
 
-fig = plt.figure(figsize=(15,15))
+fig = plt.figure(figsize=(15, 15))
 ax = fig.add_subplot(projection="3d")
 for c, group in df_cluster.groupby("cluster"):
-  ax.scatter(group["acc_x"], group["acc_y"], group["acc_z"], label=c)
+    ax.scatter(group["acc_x"], group["acc_y"], group["acc_z"], label=c)
 ax.set_xlabel("X-axis")
 ax.set_ylabel("Y-axis")
 ax.set_zlabel("Z-axis")
 plt.legend()
 plt.show()
 
-fig = plt.figure(figsize=(15,15))
+fig = plt.figure(figsize=(15, 15))
 ax = fig.add_subplot(projection="3d")
 for c, group in df_cluster.groupby("label"):
-  ax.scatter(group["acc_x"], group["acc_y"], group["acc_z"], label=c)
+    ax.scatter(group["acc_x"], group["acc_y"], group["acc_z"], label=c)
 ax.set_xlabel("X-axis")
 ax.set_ylabel("Y-axis")
 ax.set_zlabel("Z-axis")

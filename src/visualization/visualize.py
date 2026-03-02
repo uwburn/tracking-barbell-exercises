@@ -5,7 +5,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT_ROOT / "data"
-FIGURES_DIR  = PROJECT_ROOT / "reports" / "figures"
+FIGURES_DIR = PROJECT_ROOT / "reports" / "figures"
 
 interim_path = DATA_DIR / "interim"
 
@@ -30,24 +30,24 @@ plt.show()
 # --------------------------------------------------------------
 
 for label in df["label"].unique():
-  label_df = df[df["label"] == label]
-  fig, ax = plt.subplots()
-  plt.plot(label_df["acc_y"].reset_index(drop=True), label=label)
-  plt.legend()
-  plt.show()
+    label_df = df[df["label"] == label]
+    fig, ax = plt.subplots()
+    plt.plot(label_df["acc_y"].reset_index(drop=True), label=label)
+    plt.legend()
+    plt.show()
 
 for label in df["label"].unique():
-  label_df = df[df["label"] == label]
-  fig, ax = plt.subplots()
-  plt.plot(label_df[:100]["acc_y"].reset_index(drop=True), label=label)
-  plt.legend()
-  plt.show()
+    label_df = df[df["label"] == label]
+    fig, ax = plt.subplots()
+    plt.plot(label_df[:100]["acc_y"].reset_index(drop=True), label=label)
+    plt.legend()
+    plt.show()
 
 # --------------------------------------------------------------
 # Adjust plot settings
 # --------------------------------------------------------------
 
-mpl.style.use("seaborn-v0_8-deep") # type: ignore
+mpl.style.use("seaborn-v0_8-deep")  # type: ignore
 mpl.rcParams["figure.figsize"] = (20, 5)
 mpl.rcParams["figure.dpi"] = 100
 
@@ -84,9 +84,9 @@ plt.show()
 label = "squat"
 participant = "A"
 all_axis_df = (
-  df.query(f"label == '{label}'")
-  .query(f"participant == '{participant}'")
-  .reset_index()
+    df.query(f"label == '{label}'")
+    .query(f"participant == '{participant}'")
+    .reset_index()
 )
 
 fig, ax = plt.subplots()
@@ -105,24 +105,24 @@ labels = df["label"].unique()
 participants = df["participant"].unique()
 
 for sensor in ["acc", "gyr"]:
-  for label in labels:
-    for participant in participants:
-      all_axis_df = (
-        df.query(f"label == '{label}'")
-        .query(f"participant == '{participant}'")
-        .reset_index()
-      )
+    for label in labels:
+        for participant in participants:
+            all_axis_df = (
+                df.query(f"label == '{label}'")
+                .query(f"participant == '{participant}'")
+                .reset_index()
+            )
 
-      if all_axis_df.empty:
-        continue
+            if all_axis_df.empty:
+                continue
 
-      fig, ax = plt.subplots()
-      all_axis_df[[f"{sensor}_x", f"{sensor}_y", f"{sensor}_z"]].plot(ax=ax)
-      ax.set_xlabel("samples")
-      ax.set_ylabel(f"{sensor}")
-      plt.title(f"{sensor} - {label} - {participant}".title())
-      plt.legend()
-      plt.show()
+            fig, ax = plt.subplots()
+            all_axis_df[[f"{sensor}_x", f"{sensor}_y", f"{sensor}_z"]].plot(ax=ax)
+            ax.set_xlabel("samples")
+            ax.set_ylabel(f"{sensor}")
+            plt.title(f"{sensor} - {label} - {participant}".title())
+            plt.legend()
+            plt.show()
 
 # --------------------------------------------------------------
 # Combine plots in one figure
@@ -131,9 +131,9 @@ for sensor in ["acc", "gyr"]:
 label = "squat"
 participant = "A"
 combined_plot_df = (
-  df.query(f"label == '{label}'")
-  .query(f"participant == '{participant}'")
-  .reset_index()
+    df.query(f"label == '{label}'")
+    .query(f"participant == '{participant}'")
+    .reset_index()
 )
 
 fig, ax = plt.subplots(nrows=2, sharex=True, figsize=(20, 10))
@@ -143,18 +143,10 @@ ax[0].set_xlabel("samples")
 ax[0].set_ylabel("acc")
 ax[1].set_ylabel("gyr")
 ax[0].legend(
-  loc="upper center",
-  bbox_to_anchor=(0.5, 1.15),
-  ncol=3,
-  fancybox=True,
-  shadow=True
+    loc="upper center", bbox_to_anchor=(0.5, 1.15), ncol=3, fancybox=True, shadow=True
 )
 ax[1].legend(
-  loc="upper center",
-  bbox_to_anchor=(0.5, 1.15),
-  ncol=3,
-  fancybox=True,
-  shadow=True
+    loc="upper center", bbox_to_anchor=(0.5, 1.15), ncol=3, fancybox=True, shadow=True
 )
 plt.show()
 
@@ -163,35 +155,35 @@ plt.show()
 # --------------------------------------------------------------
 
 for label in labels:
-  for participant in participants:
-    combined_plot_df = (
-      df.query(f"label == '{label}'")
-      .query(f"participant == '{participant}'")
-      .reset_index()
-    )
+    for participant in participants:
+        combined_plot_df = (
+            df.query(f"label == '{label}'")
+            .query(f"participant == '{participant}'")
+            .reset_index()
+        )
 
-    if combined_plot_df.empty:
-      continue
+        if combined_plot_df.empty:
+            continue
 
-    fig, ax = plt.subplots(nrows=2, sharex=True, figsize=(20, 10))
-    combined_plot_df[["acc_x", "acc_y", "acc_z"]].plot(ax=ax[0])
-    combined_plot_df[["gyr_x", "gyr_y", "gyr_z"]].plot(ax=ax[1])
-    ax[0].set_xlabel("samples")
-    ax[0].set_ylabel("acc")
-    ax[1].set_ylabel("gyr")
-    ax[0].legend(
-      loc="upper center",
-      bbox_to_anchor=(0.5, 1.15),
-      ncol=3,
-      fancybox=True,
-      shadow=True
-    )
-    ax[1].legend(
-      loc="upper center",
-      bbox_to_anchor=(0.5, 1.15),
-      ncol=3,
-      fancybox=True,
-      shadow=True
-    )
-    plt.savefig(FIGURES_DIR / f"{label.title()} ({participant}).png")
-    plt.show()
+        fig, ax = plt.subplots(nrows=2, sharex=True, figsize=(20, 10))
+        combined_plot_df[["acc_x", "acc_y", "acc_z"]].plot(ax=ax[0])
+        combined_plot_df[["gyr_x", "gyr_y", "gyr_z"]].plot(ax=ax[1])
+        ax[0].set_xlabel("samples")
+        ax[0].set_ylabel("acc")
+        ax[1].set_ylabel("gyr")
+        ax[0].legend(
+            loc="upper center",
+            bbox_to_anchor=(0.5, 1.15),
+            ncol=3,
+            fancybox=True,
+            shadow=True,
+        )
+        ax[1].legend(
+            loc="upper center",
+            bbox_to_anchor=(0.5, 1.15),
+            ncol=3,
+            fancybox=True,
+            shadow=True,
+        )
+        plt.savefig(FIGURES_DIR / f"{label.title()} ({participant}).png")
+        plt.show()
