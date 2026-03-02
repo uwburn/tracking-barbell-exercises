@@ -5,11 +5,22 @@ import math
 import scipy
 from sklearn.neighbors import LocalOutlierFactor
 from pathlib import Path
+import sys
+from shutil import rmtree
+from os import mkdir
 
+INTERACTIVE = hasattr(sys, "ps1")
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT_ROOT / "data"
+FIGURES_DIR = PROJECT_ROOT / "reports" / "figures"
 
 interim_path = DATA_DIR / "interim"
+part4_figures = FIGURES_DIR / "part4"
+
+if part4_figures.exists():
+    rmtree(part4_figures)
+
+mkdir(part4_figures)
 
 # --------------------------------------------------------------
 # Load data
@@ -27,9 +38,21 @@ plt.rcParams["figure.figsize"] = (20, 5)
 plt.rcParams["figure.dpi"] = 100
 
 df[["acc_x", "label"]].boxplot(by="label", figsize=(20, 10))
+if INTERACTIVE:
+    plt.show()
+plt.close()
 
 df[outlier_columns[:3] + ["label"]].boxplot(by="label", figsize=(20, 10), layout=[1, 3])
+if INTERACTIVE:
+    plt.show()
+plt.savefig(part4_figures / "Acc boxplot.png")
+plt.close()
+
 df[outlier_columns[3:] + ["label"]].boxplot(by="label", figsize=(20, 10), layout=[1, 3])
+if INTERACTIVE:
+    plt.show()
+plt.savefig(part4_figures / "Gyr boxplot.png")
+plt.close()
 
 # --------------------------------------------------------------
 # Interquartile range (distribution based)
@@ -38,7 +61,9 @@ df[outlier_columns[3:] + ["label"]].boxplot(by="label", figsize=(20, 10), layout
 # Insert IQR functions
 
 
-def plot_binary_outliers(dataset, col, outlier_col, reset_index):
+def plot_binary_outliers(
+    dataset, col, outlier_col, reset_index, name=None, save_file=False
+):
     """Plot outliers in case of a binary outlier score. Here, the col specifies the real data
     column and outlier_col the columns with a binary value (outlier or not).
 
@@ -82,7 +107,11 @@ def plot_binary_outliers(dataset, col, outlier_col, reset_index):
         fancybox=True,
         shadow=True,
     )
-    plt.show()
+    if save_file:
+        plt.savefig(part4_figures / f"{name}.png")
+    if INTERACTIVE:
+        plt.show()
+    plt.close()
 
 
 def mark_outliers_iqr(dataset, col):
@@ -134,9 +163,19 @@ for col in outlier_columns:
 df[outlier_columns[:3] + ["label"]].plot.hist(
     by="label", figsize=(20, 20), layout=[3, 3]
 )
+if INTERACTIVE:
+    plt.show()
+plt.savefig(part4_figures / "Acc distribution.png")
+plt.close()
+
 df[outlier_columns[3:] + ["label"]].plot.hist(
     by="label", figsize=(20, 20), layout=[3, 3]
 )
+if INTERACTIVE:
+    plt.show()
+plt.savefig(part4_figures / "Gyr distribution.png")
+plt.close()
+
 
 # Insert Chauvenet's function
 
@@ -233,20 +272,27 @@ for col in outlier_columns:
 # Check outliers grouped by label
 # --------------------------------------------------------------
 
-label = "squat"
-for col in outlier_columns:
-    dataset = mark_outliers_iqr(df[df["label"] == label], col)
-    plot_binary_outliers(dataset, col, f"{col}_outlier", True)
+for label, group in df.groupby("label"):
+    for col in outlier_columns:
+        ct = col.title().replace("_", " ")
+        dataset = mark_outliers_iqr(group, col)
+        plot_binary_outliers(
+            dataset, col, f"{col}_outlier", True, f"{label.title()} {ct} IQR", True
+        )
 
-for col in outlier_columns:
-    dataset = mark_outliers_chauvenet(df[df["label"] == label], col)
-    plot_binary_outliers(dataset, col, f"{col}_outlier", True)
+    for col in outlier_columns:
+        ct = col.title().replace("_", " ")
+        dataset = mark_outliers_chauvenet(group, col)
+        plot_binary_outliers(
+            dataset, col, f"{col}_outlier", True, f"{label.title()} {ct} Chauvenet", True
+        )
 
-dataset, outliers, X_scores = mark_outliers_lof(
-    df[df["label"] == label], outlier_columns
-)
-for col in outlier_columns:
-    plot_binary_outliers(dataset, col, "outlier_lof", True)
+    dataset, outliers, X_scores = mark_outliers_lof(group, outlier_columns)
+    for col in outlier_columns:
+        ct = col.title().replace("_", " ")
+        plot_binary_outliers(
+            dataset, col, "outlier_lof", True, f"{label.title()} {ct} LOF", True
+        )
 
 # --------------------------------------------------------------
 # Choose method and deal with outliers
@@ -269,7 +315,9 @@ for col in outlier_columns:
         mask = dataset[f"{col}_outlier"]
         dataset.loc[mask, col] = np.nan
         outliers_removed_df.loc[mask.index, col] = dataset[col].values
-        print(f"Removed {mask.sum()} for column {col} with label {label}")
+        print(
+            f"Removed {mask.sum()} samples for column {col} with label {label} by Chauvenet's criterion"
+        )
 
 # --------------------------------------------------------------
 # Export new dataframe
