@@ -284,7 +284,12 @@ for label, group in df.groupby("label"):
         ct = col.title().replace("_", " ")
         dataset = mark_outliers_chauvenet(group, col)
         plot_binary_outliers(
-            dataset, col, f"{col}_outlier", True, f"{label.title()} {ct} Chauvenet", True
+            dataset,
+            col,
+            f"{col}_outlier",
+            True,
+            f"{label.title()} {ct} Chauvenet",
+            True,
         )
 
     dataset, outliers, X_scores = mark_outliers_lof(group, outlier_columns)
