@@ -102,9 +102,7 @@ def resample_frame(df: pd.DataFrame, rule: str = "200ms") -> pd.DataFrame:
 # Extract days
 days = [df for d, df in data_merged.groupby(pd.Grouper(freq="D"))]
 
-data_resampled = pd.concat(
-    [resample_frame(df) for df in days]
-)
+data_resampled = pd.concat([resample_frame(df) for df in days])
 
 # --------------------------------------------------------------
 # Export dataset
