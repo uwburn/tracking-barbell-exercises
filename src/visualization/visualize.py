@@ -2,12 +2,22 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 from pathlib import Path
+import sys
+from shutil import rmtree
+from os import mkdir
 
+INTERACTIVE = hasattr(sys, "ps1")
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT_ROOT / "data"
 FIGURES_DIR = PROJECT_ROOT / "reports" / "figures"
 
 interim_path = DATA_DIR / "interim"
+part3_figures = FIGURES_DIR / "part3"
+
+if part3_figures.exists():
+    rmtree(part3_figures)
+
+mkdir(part3_figures)
 
 # --------------------------------------------------------------
 # Load data
@@ -21,9 +31,13 @@ df: pd.DataFrame = pd.read_pickle(interim_path / "01_data_processed.pkl")
 
 set_df = df[df["set"] == 1]
 plt.plot(set_df["acc_y"])
-plt.show()
+if INTERACTIVE:
+    plt.show()
+plt.close()
 plt.plot(set_df["acc_y"].reset_index(drop=True))
-plt.show()
+if INTERACTIVE:
+    plt.show()
+plt.close()
 
 # --------------------------------------------------------------
 # Plot all exercises
@@ -34,14 +48,18 @@ for label in df["label"].unique():
     fig, ax = plt.subplots()
     plt.plot(label_df["acc_y"].reset_index(drop=True), label=label)
     plt.legend()
-    plt.show()
+    if INTERACTIVE:
+        plt.show()
+    plt.close()
 
 for label in df["label"].unique():
     label_df = df[df["label"] == label]
     fig, ax = plt.subplots()
     plt.plot(label_df[:100]["acc_y"].reset_index(drop=True), label=label)
     plt.legend()
-    plt.show()
+    if INTERACTIVE:
+        plt.show()
+    plt.close()
 
 # --------------------------------------------------------------
 # Adjust plot settings
@@ -62,7 +80,9 @@ category_df.groupby(["category"])["acc_y"].plot()
 ax.set_xlabel("samples")
 ax.set_ylabel("acc_y")
 plt.legend()
-plt.show()
+if INTERACTIVE:
+    plt.show()
+plt.close()
 
 # --------------------------------------------------------------
 # Compare participants
@@ -75,7 +95,9 @@ participant_df.groupby(["participant"])["acc_y"].plot()
 ax.set_xlabel("samples")
 ax.set_ylabel("acc_y")
 plt.legend()
-plt.show()
+if INTERACTIVE:
+    plt.show()
+plt.close()
 
 # --------------------------------------------------------------
 # Plot multiple axis
@@ -94,7 +116,9 @@ all_axis_df[["acc_x", "acc_y", "acc_z"]].plot(ax=ax)
 ax.set_xlabel("samples")
 ax.set_ylabel("acc")
 plt.legend()
-plt.show()
+if INTERACTIVE:
+    plt.show()
+plt.close()
 
 
 # --------------------------------------------------------------
@@ -122,7 +146,9 @@ for sensor in ["acc", "gyr"]:
             ax.set_ylabel(f"{sensor}")
             plt.title(f"{sensor} - {label} - {participant}".title())
             plt.legend()
-            plt.show()
+            if INTERACTIVE:
+                plt.show()
+            plt.close()
 
 # --------------------------------------------------------------
 # Combine plots in one figure
@@ -148,7 +174,9 @@ ax[0].legend(
 ax[1].legend(
     loc="upper center", bbox_to_anchor=(0.5, 1.15), ncol=3, fancybox=True, shadow=True
 )
-plt.show()
+if INTERACTIVE:
+    plt.show()
+plt.close()
 
 # --------------------------------------------------------------
 # Loop over all combinations and export for both sensors
@@ -161,6 +189,8 @@ for label in labels:
             .query(f"participant == '{participant}'")
             .reset_index()
         )
+
+        print(f"{label.title()} ({participant})")
 
         if combined_plot_df.empty:
             continue
@@ -185,5 +215,7 @@ for label in labels:
             fancybox=True,
             shadow=True,
         )
-        plt.savefig(FIGURES_DIR / f"{label.title()} ({participant}).png")
-        plt.show()
+        plt.savefig(part3_figures / f"{label.title()} ({participant}).png")
+        if INTERACTIVE:
+            plt.show()
+        plt.close()
