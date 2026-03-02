@@ -7,11 +7,22 @@ import seaborn as sns
 import itertools
 from sklearn.metrics import accuracy_score, confusion_matrix
 from pathlib import Path
+import sys
+from shutil import rmtree
+from os import mkdir
 
+INTERACTIVE = hasattr(sys, "ps1")
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = PROJECT_ROOT / "data"
+FIGURES_DIR = PROJECT_ROOT / "reports" / "figures"
 
 interim_path = DATA_DIR / "interim"
+part6_figures = FIGURES_DIR / "part6"
+
+if part6_figures.exists():
+    rmtree(part6_figures)
+
+mkdir(part6_figures)
 
 # Plot settings
 plt.style.use("fivethirtyeight")
@@ -41,7 +52,10 @@ df_train["label"].value_counts().plot(
 y_train.value_counts().plot(kind="bar", ax=ax, color="dodgerblue", label="Train")
 y_test.value_counts().plot(kind="bar", ax=ax, color="royalblue", label="Test")
 plt.legend()
-plt.show()
+plt.savefig(part6_figures / "Train - Total split.png")
+if INTERACTIVE:
+    plt.show()
+plt.close()
 
 # --------------------------------------------------------------
 # Split feature subsets
@@ -96,7 +110,11 @@ plt.plot(np.arange(1, max_features + 1, 1), ordered_scores)
 plt.xlabel("Number of features")
 plt.ylabel("Accuracy")
 plt.xticks(np.arange(1, max_features + 1, 1))
-plt.show()
+plt.legend()
+plt.savefig(part6_figures / "Accuracy by features.png")
+if INTERACTIVE:
+    plt.show()
+plt.close()
 
 
 # --------------------------------------------------------------
@@ -221,7 +239,10 @@ plt.xlabel("Model")
 plt.ylabel("Accuracy")
 plt.ylim(0.7, 1)
 plt.legend(loc="lower right")
-plt.show()
+plt.savefig(part6_figures / "Models - features comparison.png")
+if INTERACTIVE:
+    plt.show()
+plt.close()
 
 # --------------------------------------------------------------
 # Select best model and evaluate results
@@ -262,7 +283,10 @@ for i, j in itertools.product(range(cm.shape[0]), range(cm.shape[1])):
 plt.ylabel("True label")
 plt.xlabel("Predicted label")
 plt.grid(False)
-plt.show()
+plt.savefig(part6_figures / "Confusion matrix RF.png")
+if INTERACTIVE:
+    plt.show()
+plt.close()
 
 
 # --------------------------------------------------------------
@@ -291,7 +315,10 @@ df_train["label"].value_counts().plot(
 y_train.value_counts().plot(kind="bar", ax=ax, color="dodgerblue", label="Train")
 y_test.value_counts().plot(kind="bar", ax=ax, color="royalblue", label="Test")
 plt.legend()
-plt.show()
+plt.savefig(part6_figures / "Train - Total split excluded participant.png")
+if INTERACTIVE:
+    plt.show()
+plt.close()
 
 # --------------------------------------------------------------
 # Use best model again and evaluate results
@@ -332,7 +359,10 @@ for i, j in itertools.product(range(cm.shape[0]), range(cm.shape[1])):
 plt.ylabel("True label")
 plt.xlabel("Predicted label")
 plt.grid(False)
-plt.show()
+plt.savefig(part6_figures / "Confusion matrix RF - Excluded participant.png")
+if INTERACTIVE:
+    plt.show()
+plt.close()
 
 # --------------------------------------------------------------
 # Try a simpler model with the selected features
@@ -371,4 +401,7 @@ for i, j in itertools.product(range(cm.shape[0]), range(cm.shape[1])):
 plt.ylabel("True label")
 plt.xlabel("Predicted label")
 plt.grid(False)
-plt.show()
+plt.savefig(part6_figures / "Confusion matrix NB - Excluded participant.png")
+if INTERACTIVE:
+    plt.show()
+plt.close()
