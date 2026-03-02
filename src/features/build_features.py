@@ -41,10 +41,10 @@ df.info()
 
 df["duration"] = (
     df.groupby("set")["set"]
-    .transform(lambda g: g.index.max() - g.index.min())
+    .transform(lambda g: float((g.index.max() - g.index.min()).total_seconds()))
 )
 
-mean_set_duration = df.groupby("set")["duration"].first().mean().total_seconds()
+mean_set_duration = df.groupby("set")["duration"].first().mean()
 
 # --------------------------------------------------------------
 # Butterworth lowpass filter
